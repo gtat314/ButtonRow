@@ -60,6 +60,27 @@ function ButtonRow( schema ) {
      */
     this._onClickCallback = null;
 
+    /**
+     * 
+     * @property
+     * @public
+     */
+    this.imageWrapElem = null;
+
+    /**
+     * 
+     * @property
+     * @private
+     */
+    this._iconTimeout = null;
+
+    /**
+     * 
+     * @property
+     * @private
+     */
+    this._subtitleTimeout = null;
+
 
 
 
@@ -220,11 +241,19 @@ ButtonRow.prototype.success = function() {
 
     if ( this._schema.hasOwnProperty( 'iconSuccess' ) ) {
 
+        if ( this._iconTimeout !== null ) {
+
+            clearTimeout( this._iconTimeout );
+
+        }
+
         this._iconElem.innerHTML = this._schema.iconSuccess;
 
-        setTimeout( function(){
+        this._iconTimeout = setTimeout( function() {
 
             this._iconElem.innerHTML = this._schema.iconDefault;
+
+            this._iconTimeout = null;
 
         }.bind( this ), 5000 );
 
@@ -240,23 +269,39 @@ ButtonRow.prototype.failure = function( errorMessage ) {
 
     if ( this._schema.hasOwnProperty( 'iconWarning' ) ) {
 
+        if ( this._iconTimeout !== null ) {
+
+            clearTimeout( this._iconTimeout );
+
+        }
+
         this._iconElem.innerHTML = this._schema.iconWarning;
 
-        setTimeout( function(){
+        this._iconTimeout = setTimeout( function() {
 
             this._iconElem.innerHTML = this._schema.iconDefault;
+
+            this._iconTimeout = null;
 
         }.bind( this ), 5000 );
 
     }
 
-    if ( typeof errorMessage !== 'undefined' ) {
+    if ( typeof errorMessage !== 'undefined' && this._subtitleElem !== null ) {
+
+        if ( this._subtitleTimeout !== null ) {
+
+            clearTimeout( this._subtitleTimeout );
+
+        }
 
         this._subtitleElem.innerHTML = errorMessage;
 
-        setTimeout( function(){
+        this._subtitleTimeout = setTimeout( function() {
 
             this._subtitleElem.innerHTML = this._schema.subtitle;
+
+            this._subtitleTimeout = null;
 
         }.bind( this ), 5000 );
 
@@ -374,6 +419,46 @@ ButtonRow.prototype.disable = function() {
 ButtonRow.prototype.enable = function() {
 
     this.parentElem.classList.remove( 'disabled' );
+
+};
+
+/**
+ * @returns {void}
+ */
+ButtonRow.prototype.destroy = function() {
+
+    if ( this.parentElem === null ) {
+
+        return;
+
+    }
+
+    this.parentElem.removeEventListener( 'click', this._handleClickParentElem );
+
+    if ( this._iconTimeout !== null ) {
+
+        clearTimeout( this._iconTimeout );
+
+    }
+
+    if ( this._subtitleTimeout !== null ) {
+
+        clearTimeout( this._subtitleTimeout );
+
+    }
+
+    this.parentElem.remove();
+
+    this._schema                    = null;
+    this.parentElem                 = null;
+    this._titleElem                 = null;
+    this._iconElem                  = null;
+    this._subtitleElem              = null;
+    this.imageWrapElem              = null;
+    this._onClickCallback           = null;
+    this._handleClickParentElem     = null;
+    this._iconTimeout               = null;
+    this._subtitleTimeout           = null;
 
 };
 
